@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ country.name.common }} — Country Explorer</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+  <style>
+    body { background: #f0f4f8; }
+    .header-bar {
+      background: linear-gradient(135deg, #1a73e8, #0d47a1);
+      color: white;
+      padding: 20px 30px;
+    }
+    .card { border: none; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+    .flag-img { width: 120px; border: 2px solid #ddd; border-radius: 6px; }
+    .badge-cache { font-size: 0.7rem; vertical-align: middle; }
+    .section-title {
+      font-size: 1rem; font-weight: 700; color: #555;
+      text-transform: uppercase; letter-spacing: 1px;
+    }
+    .info-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .info-item {
+      background: #e8f0fe; border-radius: 8px;
+      padding: 8px 14px; flex: 1; min-width: 140px;
+    }
+    .info-item small { color: #555; font-size: 0.75rem; display: block; }
+  </style>
+</head>
+<body>
+
+  <div class="header-bar d-flex align-items-center gap-3">
+    <a href="{% url 'index' %}" class="btn btn-outline-light btn-sm">← Volver</a>
+    <h4 class="mb-0">🌍 Country Explorer</h4>
+  </div>
+
+  <div class="container py-4">
+
+    <!-- API 1: RestCountries -->
+    <div class="card p-4 mb-4">
+      <div class="d-flex align-items-center gap-4 mb-3">
+        <img src="{{ country.flags.png }}" alt="Bandera" class="flag-img" />
+        <div>
+          <h2 class="mb-0">
+            {{ country.name.common }}
+            {% if c_cached %}
+              <span class="badge bg-success badge-cache">✔ caché</span>
+            {% else %}
+              <span class="badge bg-secondary badge-cache">API en vivo</span>
+            {% endif %}
+          </h2>
+          <p class="text-muted mb-0">{{ country.name.official }}</p>
+          <small class="text-muted">Fuente: <strong>RestCountries API</strong></small>
+        </div>
+      </div>
+
+      <p class="section-title">Información general</p>
+      <div class="info-row">
+        <div class="info-item">
+          <small>Capital</small>
+          <strong>{% if country.capital %}{{ country.capital.0 }}{% else %}—{% endif %}</strong>
+        </div>
+        <div class="info-item">
+          <small>Región</small>
+          <strong>{{ country.region }} / {{ country.subregion|default:"—" }}</strong>
+        </div>
+        <div class="info-item">
+          <small>Población</small>
+          <strong>{{ country.population }}</strong>
+        </div>
+        <div class="info-item">
+          <small>Área</small>
+          <strong>{{ country.area }} km²</strong>
+        </div>
+        <div class="info-item">
+          <small>Código</small>
+          <strong>{{ country.cca2 }}</strong>
+        </div>
+        <div class="info-item">
+          <small>Zona horaria</small>
+          <strong>{% if country.timezones %}{{ country.timezones.0 }}{% else %}—{% endif %}</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- API 2: OpenWeatherMap -->
+    {% if weather %}
+    <div class="card p-4 mb-4">
+      <p class="section-title">
+        ☁️ Clima en {{ weather.name }}
+        {% if w_cached %}
+          <span class="badge bg-success badge-cache">✔ caché</span>
+        {% else %}
+          <span class="badge bg-secondary badge-cache">API en vivo</span>
+        {% endif %}
+        <small class="text-muted fw-normal text-lowercase ms-2">Fuente: OpenWeatherMap API</small>
+      </p>
+      <div class="info-row">
+        <div class="info-item">
+          <small>Temperatura</small>
+          <strong>{{ weather.main.temp }} °C</strong>
+        </div>
+        <div class="info-item">
+          <small>Sensación térmica</small>
+          <strong>{{ weather.main.feels_like }} °C</strong>
+        </div>
+        <div class="info-item">
+          <small>Mín / Máx</small>
+          <strong>{{ weather.main.temp_min }} / {{ weather.main.temp_max }} °C</strong>
+        </div>
+        <div class="info-item">
+          <small>Humedad</small>
+          <strong>{{ weather.main.humidity }}%</strong>
+        </div>
+        <div class="info-item">
+          <small>Viento</small>
+          <strong>{{ weather.wind.speed }} m/s</strong>
+        </div>
+        <div class="info-item">
+          <small>Condición</small>
+          <strong>{{ weather.weather.0.description|capfirst }}</strong>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="alert alert-warning">
+      No se pudo obtener el clima. Comprueba que <code>OPENWEATHER_API_KEY</code>
+      está configurada en <code>explorerproyect/settings.py</code>.
+    </div>
+    {% endif %}
+
+    <!-- API 3: Wikipedia -->
+    {% if wiki %}
+    <div class="card p-4 mb-4">
+      <p class="section-title">
+        📖 Descripción
+        {% if wiki_cached %}
+          <span class="badge bg-success badge-cache">✔ caché</span>
+        {% else %}
+          <span class="badge bg-secondary badge-cache">API en vivo</span>
+        {% endif %}
+        <small class="text-muted fw-normal text-lowercase ms-2">Fuente: Wikipedia REST API</small>
+      </p>
+      <div class="d-flex gap-4">
+        {% if wiki.thumbnail %}
+        <img src="{{ wiki.thumbnail.source }}" alt="{{ wiki.title }}"
+             style="width:120px;height:120px;object-fit:cover;border-radius:10px;flex-shrink:0" />
+        {% endif %}
+        <div>
+          <p class="mb-2">{{ wiki.extract }}</p>
+          <a href="{{ wiki.content_urls.desktop.page }}" target="_blank" class="btn btn-sm btn-outline-secondary">
+            Leer más en Wikipedia (es) →
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="text-center text-muted small mt-2">
+      Entradas en caché: <strong>{{ cache_size }}</strong> &nbsp;|&nbsp; TTL: 10 minutos
+    </div>
+
+  </div>
+</body>
+</html>

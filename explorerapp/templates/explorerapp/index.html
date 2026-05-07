@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Country Explorer</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+  <style>
+    body { background: #f0f4f8; }
+    .hero {
+      background: linear-gradient(135deg, #1a73e8, #0d47a1);
+      color: white;
+      padding: 60px 20px;
+      border-radius: 0 0 30px 30px;
+      margin-bottom: 40px;
+    }
+    .search-box { max-width: 500px; margin: 0 auto; }
+  </style>
+</head>
+<body>
+
+  <div class="hero text-center">
+    <h1 class="display-4 fw-bold">🌍 Country Explorer</h1>
+    <p class="lead">Busca un país y obtén su información, el clima en su capital y una descripción.</p>
+
+    <form action="{% url 'country' %}" method="get" class="search-box mt-4">
+      <div class="input-group input-group-lg">
+        <input type="text" name="name" class="form-control" placeholder="Ej: Spain, Japan, Brazil..." required />
+        <button class="btn btn-warning fw-bold" type="submit">Buscar</button>
+      </div>
+    </form>
+
+    {% if error %}
+    <div class="alert alert-danger mt-3 mx-auto" style="max-width:500px">
+      ⚠️ {{ error }}
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="container">
+
+    <!-- Búsquedas recientes -->
+    {% if recent_searches %}
+    <div class="text-center mb-4">
+      <h5 class="text-muted mb-3">Búsquedas recientes:</h5>
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        {% for country in recent_searches %}
+        <a href="{% url 'country' %}?name={{ country }}" class="btn btn-success btn-sm">🕐 {{ country }}</a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Países sugeridos -->
+    <div class="text-center">
+      <h5 class="text-muted mb-3">O prueba con uno de estos:</h5>
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a href="{% url 'country' %}?name=Spain"     class="btn btn-outline-primary btn-sm">Spain</a>
+        <a href="{% url 'country' %}?name=Japan"     class="btn btn-outline-primary btn-sm">Japan</a>
+        <a href="{% url 'country' %}?name=Brazil"    class="btn btn-outline-primary btn-sm">Brazil</a>
+        <a href="{% url 'country' %}?name=Germany"   class="btn btn-outline-primary btn-sm">Germany</a>
+        <a href="{% url 'country' %}?name=Mexico"    class="btn btn-outline-primary btn-sm">Mexico</a>
+        <a href="{% url 'country' %}?name=Australia" class="btn btn-outline-primary btn-sm">Australia</a>
+        <a href="{% url 'country' %}?name=Canada"    class="btn btn-outline-primary btn-sm">Canada</a>
+        <a href="{% url 'country' %}?name=Egypt"     class="btn btn-outline-primary btn-sm">Egypt</a>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>
